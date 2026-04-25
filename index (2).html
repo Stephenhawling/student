@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zebrox AI — Intelligence Redefined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #050505;
+    --white: #F5F2EC;
+    --stripe: #111111;
+    --accent: #E8FF00;
+    --accent2: #00FFD1;
+    --mid: #888880;
+    --card-bg: #0D0D0D;
+    --border: rgba(245,242,236,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width .15s, height .15s, background .15s;
+    mix-blend-mode: difference;
+  }
+  #cursor.big { width: 40px; height: 40px; }
+
+  /* Zebra stripe pattern background */
+  .zebra-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(
+      105deg,
+      transparent 0px,
+      transparent 38px,
+      rgba(255,255,255,0.018) 38px,
+      rgba(255,255,255,0.018) 42px
+    );
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 3rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5,5,5,0.85);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.7rem;
+    letter-spacing: .05em;
+    color: var(--white);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--accent);
+    padding: .55rem 1.4rem;
+    border: none;
+    cursor: none;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,255,0,0.3); }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    padding: 0 3rem;
+    overflow: hidden;
+  }
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp .6s .3s forwards;
+  }
+  .hero-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.5rem, 12vw, 10rem);
+    line-height: .92;
+    letter-spacing: .02em;
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp .7s .5s forwards;
+  }
+  .hero-headline em {
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--mid);
+    max-width: 42ch;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp .7s .7s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; align-items: center;
+    opacity: 0;
+    animation: fadeUp .7s .9s forwards;
+  }
+  .btn-primary {
+    display: inline-block;
+    font-size: .85rem; font-weight: 500;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--black);
+    background: var(--accent);
+    padding: .9rem 2.2rem;
+    text-decoration: none;
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(232,255,0,0.35); }
+  .btn-ghost {
+    display: inline-block;
+    font-size: .85rem; font-weight: 500;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--white);
+    border: 1px solid var(--border);
+    padding: .9rem 2.2rem;
+    text-decoration: none;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-ghost:hover { border-color: var(--white); }
+
+  /* Zebra visual */
+  .hero-visual {
+    position: absolute;
+    right: -40px; top: 50%;
+    transform: translateY(-50%);
+    width: 45vw; max-width: 640px;
+    opacity: 0;
+    animation: fadeIn 1.2s 1s forwards;
+    pointer-events: none;
+    user-select: none;
+  }
+  .zebra-stripes-svg { width: 100%; height: auto; }
+
+  /* Ticker */
+  .ticker-wrap {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--stripe);
+    overflow: hidden;
+    padding: .75rem 0;
+  }
+  .ticker {
+    display: flex; gap: 0;
+    animation: ticker 22s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    display: inline-flex; align-items: center; gap: 1.5rem;
+    padding: 0 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+  .ticker-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+  /* FEATURES */
+  section { position: relative; z-index: 1; }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .68rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: .02em;
+    margin-bottom: 1.5rem;
+  }
+  .section-title em {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  .features { padding: 6rem 3rem; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    margin-top: 4rem;
+    border: 1px solid var(--border);
+  }
+  .feature-card {
+    padding: 2.5rem 2rem;
+    background: var(--card-bg);
+    border: none;
+    position: relative;
+    overflow: hidden;
+    transition: background .2s;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s;
+  }
+  .feature-card:hover { background: #111; }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .68rem;
+    color: var(--mid);
+    letter-spacing: .15em;
+    margin-bottom: 1.5rem;
+  }
+  .feature-icon {
+    width: 44px; height: 44px;
+    margin-bottom: 1.25rem;
+  }
+  .feature-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: .05em;
+    margin-bottom: .75rem;
+    color: var(--white);
+  }
+  .feature-desc {
+    font-size: .88rem;
+    color: var(--mid);
+    line-height: 1.7;
+  }
+
+  /* STATS */
+  .stats { padding: 5rem 3rem; background: var(--stripe); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .stats-inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: .78rem;
+    color: var(--mid);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-top: .5rem;
+  }
+
+  /* HOW IT WORKS */
+  .how { padding: 6rem 3rem; }
+  .how-steps { margin-top: 4rem; display: grid; gap: 0; }
+  .how-step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .how-step:last-child { border-bottom: none; }
+  .how-step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: #1a1a1a;
+    transition: color .3s;
+    align-self: start;
+  }
+  .how-step:hover .how-step-num { color: var(--accent); }
+  .how-step-content {}
+  .how-step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: .75rem;
+  }
+  .how-step-desc { font-size: .9rem; color: var(--mid); line-height: 1.7; max-width: 55ch; }
+  .how-step-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(0,255,209,0.25);
+    padding: .25rem .7rem;
+  }
+
+  /* PRICING */
+  .pricing { padding: 6rem 3rem; }
+  .pricing-grid {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .price-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: border-color .2s, transform .2s;
+  }
+  .price-card:hover { border-color: rgba(232,255,0,0.3); transform: translateY(-4px); }
+  .price-card.featured {
+    border-color: var(--accent);
+    background: #0d0d00;
+  }
+  .price-badge {
+    position: absolute;
+    top: -1px; right: 2rem;
+    background: var(--accent);
+    color: var(--black);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .3rem .8rem;
+  }
+  .price-tier {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 1.25rem;
+  }
+  .price-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: .25rem;
+  }
+  .price-amount sup { font-size: 1.5rem; vertical-align: top; margin-top: .5rem; display: inline-block; }
+  .price-period { font-size: .8rem; color: var(--mid); margin-bottom: 2rem; }
+  .price-divider { border: none; border-top: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .price-features { list-style: none; margin-bottom: 2rem; }
+  .price-features li {
+    font-size: .88rem;
+    color: var(--mid);
+    padding: .45rem 0;
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+  }
+  .price-features li::before { content: '—'; color: var(--accent); font-family: monospace; }
+  .price-features li.active { color: var(--white); }
+  .price-btn {
+    display: block;
+    text-align: center;
+    font-size: .8rem; font-weight: 500;
+    letter-spacing: .1em; text-transform: uppercase;
+    text-decoration: none;
+    padding: .85rem;
+    border: 1px solid var(--border);
+    color: var(--white);
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .price-card.featured .price-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--black);
+  }
+  .price-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--black); }
+
+  /* CTA BANNER */
+  .cta-banner {
+    padding: 5rem 3rem;
+    background: var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      100deg,
+      transparent 0, transparent 48px,
+      rgba(0,0,0,0.06) 48px, rgba(0,0,0,0.06) 52px
+    );
+  }
+  .cta-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+  .cta-text {}
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--black);
+    line-height: 1;
+    letter-spacing: .03em;
+  }
+  .cta-sub { font-size: 1rem; color: rgba(0,0,0,0.6); margin-top: .5rem; }
+  .btn-dark {
+    display: inline-block;
+    font-size: .85rem; font-weight: 500;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent);
+    background: var(--black);
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    transition: transform .15s;
+    white-space: nowrap;
+  }
+  .btn-dark:hover { transform: translateY(-3px); }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: .05em;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a {
+    font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--mid); text-decoration: none; transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--white); }
+  .footer-copy { font-size: .75rem; color: #333; font-family: 'IBM Plex Mono', monospace; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: .5; }
+    50% { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(-50%) translateX(0); }
+    50% { transform: translateY(calc(-50% - 12px)) translateX(6px); }
+  }
+
+  .hero-visual { animation: fadeIn 1.2s 1s forwards, float 6s 2s ease-in-out infinite; }
+
+  /* Scroll-reveal */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s, transform .7s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .hero-visual { display: none; }
+    .features, .stats, .how, .pricing, .cta-banner { padding: 4rem 1.5rem; }
+    footer { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div class="zebra-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ZEBR<span>O</span>X AI</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Get Early Access</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">▶ Next-gen AI platform · v2.0 now live</p>
+  <h1 class="hero-headline">Think <em>Faster</em>. Build Bolder.</h1>
+  <p class="hero-sub">Zebrox AI gives teams and developers a blazing-fast intelligence layer — automating decisions, generating insights, and shipping features at machine speed.</p>
+  <div class="hero-actions">
+    <a href="#pricing" class="btn-primary">Start Free</a>
+    <a href="#how" class="btn-ghost">See How It Works</a>
+  </div>
+
+  <!-- Zebra SVG Visual -->
+  <div class="hero-visual">
+    <svg class="zebra-stripes-svg" viewBox="0 0 560 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="280" cy="280" r="260" stroke="rgba(245,242,236,0.06)" stroke-width="1"/>
+      <circle cx="280" cy="280" r="200" stroke="rgba(245,242,236,0.06)" stroke-width="1"/>
+      <!-- Zebra stripes (stylized Z shape) -->
+      <g opacity=".9">
+        <rect x="120" y="130" width="320" height="38" rx="3" fill="#E8FF00" opacity=".9"/>
+        <rect x="120" y="178" width="260" height="28" rx="3" fill="rgba(245,242,236,0.08)"/>
+        <rect x="200" y="216" width="180" height="28" rx="3" fill="rgba(245,242,236,0.06)"/>
+        <rect x="160" y="254" width="220" height="28" rx="3" fill="rgba(245,242,236,0.07)"/>
+        <rect x="120" y="292" width="320" height="28" rx="3" fill="rgba(232,255,0,0.15)"/>
+        <rect x="140" y="330" width="280" height="28" rx="3" fill="rgba(245,242,236,0.05)"/>
+        <rect x="120" y="368" width="320" height="38" rx="3" fill="#E8FF00" opacity=".9"/>
+      </g>
+      <!-- Z letter overlay -->
+      <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
+        font-family="'Bebas Neue', sans-serif" font-size="220" fill="none"
+        stroke="rgba(245,242,236,0.04)" stroke-width="1" letter-spacing="0">Z</text>
+      <!-- Glowing dot -->
+      <circle cx="280" cy="280" r="6" fill="#E8FF00">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="6;10;6" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="280" cy="280" r="18" fill="rgba(232,255,0,0.1)">
+        <animate attributeName="opacity" values="0.6;0.1;0.6" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Orbit dots -->
+      <circle cx="400" cy="180" r="4" fill="#00FFD1" opacity=".7"/>
+      <circle cx="160" cy="380" r="3" fill="#00FFD1" opacity=".5"/>
+      <circle cx="420" cy="360" r="2.5" fill="#E8FF00" opacity=".6"/>
+      <circle cx="140" cy="190" r="2" fill="#E8FF00" opacity=".4"/>
+    </svg>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker">
+    <span class="ticker-item"><span class="ticker-dot"></span> Natural Language Processing</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Real-time Inference</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Autonomous Agents</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Multimodal AI</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Code Generation</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Document Intelligence</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Enterprise Scale</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Zero-latency API</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Natural Language Processing</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Real-time Inference</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Autonomous Agents</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Multimodal AI</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Code Generation</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Document Intelligence</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Enterprise Scale</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Zero-latency API</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats reveal">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <span class="stat-num">99.9%</span>
+      <div class="stat-label">Uptime SLA</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">2.4ms</span>
+      <div class="stat-label">Avg. Response Time</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">50M+</span>
+      <div class="stat-label">API Calls / Day</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">140+</span>
+      <div class="stat-label">Countries Served</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <p class="section-label reveal">What We Build</p>
+  <h2 class="section-title reveal">AI that <em>actually</em><br>does the work</h2>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-num">01 / 06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <rect x="4" y="4" width="36" height="36" rx="2" stroke="#E8FF00" stroke-width="1.5"/>
+        <path d="M12 22h20M22 12v20" stroke="#E8FF00" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="feature-name">Instant API</div>
+      <p class="feature-desc">One endpoint. Any model. Stream completions, embeddings, and function calls with sub-5ms cold start.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">02 / 06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <circle cx="22" cy="22" r="16" stroke="#00FFD1" stroke-width="1.5"/>
+        <path d="M15 22c0-3.87 3.13-7 7-7s7 3.13 7 7" stroke="#00FFD1" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="22" cy="26" r="3" fill="#00FFD1"/>
+      </svg>
+      <div class="feature-name">Agent Studio</div>
+      <p class="feature-desc">Design, test, and deploy autonomous AI agents visually. Chain tools, memory, and decisions without writing boilerplate.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">03 / 06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <rect x="6" y="14" width="32" height="20" rx="2" stroke="#E8FF00" stroke-width="1.5"/>
+        <path d="M14 14V10M30 14V10" stroke="#E8FF00" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M14 24h16M14 28h10" stroke="#E8FF00" stroke-width="1" opacity=".5"/>
+      </svg>
+      <div class="feature-name">Doc Intelligence</div>
+      <p class="feature-desc">Upload PDFs, contracts, spreadsheets. Zebrox extracts, summarises, and answers questions with citation accuracy.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">04 / 06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <polyline points="8,32 18,18 26,26 36,10" stroke="#00FFD1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="8" cy="32" r="2.5" fill="#00FFD1"/>
+        <circle cx="36" cy="10" r="2.5" fill="#00FFD1"/>
+      </svg>
+      <div class="feature-name">Predictive Analytics</div>
+      <p class="feature-desc">Connect your data warehouse. Zebrox surfaces anomalies, trends, and forecasts before your team spots them.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">05 / 06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M22 6L38 16v12L22 38 6 28V16L22 6z" stroke="#E8FF00" stroke-width="1.5"/>
+        <circle cx="22" cy="22" r="5" stroke="#E8FF00" stroke-width="1.5"/>
+      </svg>
+      <div class="feature-name">Fine-Tune Hub</div>
+      <p class="feature-desc">Adapt foundation models to your domain with our no-code fine-tuning pipeline. Your data stays private.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">06 / 06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <rect x="8" y="8" width="12" height="12" rx="1" stroke="#00FFD1" stroke-width="1.5"/>
+        <rect x="24" y="8" width="12" height="12" rx="1" stroke="#00FFD1" stroke-width="1.5"/>
+        <rect x="8" y="24" width="12" height="12" rx="1" stroke="#00FFD1" stroke-width="1.5"/>
+        <rect x="24" y="24" width="12" height="12" rx="1" stroke="#00FFD1" stroke-width="1.5"/>
+      </svg>
+      <div class="feature-name">Integrations</div>
+      <p class="feature-desc">Native plugins for Slack, Notion, GitHub, Salesforce, and 200+ tools. Automate workflows in minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <p class="section-label reveal">Process</p>
+  <h2 class="section-title reveal">From prompt to<br><em>production</em> in minutes</h2>
+  <div class="how-steps">
+    <div class="how-step reveal">
+      <div class="how-step-num">01</div>
+      <div class="how-step-content">
+        <h3 class="how-step-title">Connect Your Data</h3>
+        <p class="how-step-desc">Plug in your database, API, or file storage. Zebrox indexes and understands your information automatically — no schema wrangling required.</p>
+        <span class="how-step-tag">Setup · &lt; 5 min</span>
+      </div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-step-num">02</div>
+      <div class="how-step-content">
+        <h3 class="how-step-title">Configure Your AI</h3>
+        <p class="how-step-desc">Choose a base model, set a system persona, define tools and memory. Our visual builder makes it as easy as filling out a form.</p>
+        <span class="how-step-tag">Configuration · no code needed</span>
+      </div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-step-num">03</div>
+      <div class="how-step-content">
+        <h3 class="how-step-title">Test & Iterate</h3>
+        <p class="how-step-desc">Use our prompt playground with real-time logs, A/B testing, and evaluation scores. Ship only when the model meets your quality bar.</p>
+        <span class="how-step-tag">Testing · live sandbox</span>
+      </div>
+    </div>
+    <div class="how-step reveal">
+      <div class="how-step-num">04</div>
+      <div class="how-step-content">
+        <h3 class="how-step-title">Deploy & Scale</h3>
+        <p class="how-step-desc">One-click deploy to our global edge network. Auto-scale to millions of requests. Monitor usage, cost, and quality in one dashboard.</p>
+        <span class="how-step-tag">Deploy · global edge · 99.9% SLA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <p class="section-label reveal">Pricing</p>
+  <h2 class="section-title reveal">Transparent.<br><em>No surprises.</em></h2>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount"><sup>$</sup>0</div>
+      <div class="price-period">Free forever</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li class="active">1M tokens / month</li>
+        <li class="active">3 AI agents</li>
+        <li class="active">Community support</li>
+        <li>Advanced analytics</li>
+        <li>Custom fine-tuning</li>
+        <li>SSO / SAML</li>
+      </ul>
+      <a href="#" class="price-btn">Get Started Free</a>
+    </div>
+    <div class="price-card featured reveal">
+      <span class="price-badge">Most Popular</span>
+      <div class="price-tier">Pro</div>
+      <div class="price-amount"><sup>$</sup>49</div>
+      <div class="price-period">per seat / month</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li class="active">50M tokens / month</li>
+        <li class="active">Unlimited agents</li>
+        <li class="active">Priority support</li>
+        <li class="active">Advanced analytics</li>
+        <li class="active">Custom fine-tuning</li>
+        <li>SSO / SAML</li>
+      </ul>
+      <a href="#" class="price-btn">Start 14-day Trial</a>
+    </div>
+    <div class="price-card reveal">
+      <div class="price-tier">Enterprise</div>
+      <div class="price-amount">Custom</div>
+      <div class="price-period">contact us</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li class="active">Unlimited tokens</li>
+        <li class="active">Unlimited agents</li>
+        <li class="active">Dedicated SLA</li>
+        <li class="active">Advanced analytics</li>
+        <li class="active">Custom fine-tuning</li>
+        <li class="active">SSO / SAML</li>
+      </ul>
+      <a href="#" class="price-btn">Talk to Sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner reveal" id="contact">
+  <div class="cta-inner">
+    <div class="cta-text">
+      <h2 class="cta-title">Ready to build<br>with Zebrox AI?</h2>
+      <p class="cta-sub">Join 12,000+ developers already shipping smarter.</p>
+    </div>
+    <a href="#" class="btn-dark">Get Early Access →</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ZEBR<span>O</span>X AI</div>
+  <ul class="footer-links">
+    <li><a href="#">Docs</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Status</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 Zebrox AI Inc. All rights reserved.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
